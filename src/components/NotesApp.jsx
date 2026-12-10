@@ -35,15 +35,21 @@ export default function NotesApp() {
 
   return (
     <div style={{ maxWidth: 640, margin: "0 auto", fontFamily: "sans-serif" }}>
-        {error && (
-            <p role="alert" style={{ color: "crimson" }}>
-            {error}
-            </p>
-        )}
+      {error && (
+        <p role="alert" style={{ color: "crimson" }}>
+          {error}
+        </p>
+      )}
 
-        <AddNoteForm onAdded={handleAdded} />
-        <hr style={{ margin: "16px 0" }} />
-        <NotesList items={items} onDeleted={handleDeleted} onReload={fetchItems} />
+      <AddNoteForm onAdded={handleAdded} />
+
+      {/* Кнопка обновления списка */}
+      <button onClick={fetchItems} style={{ padding: "8px", marginTop: 8, width: "100%" }}>
+        Обновить список
+      </button>
+
+      <hr style={{ margin: "16px 0" }} />
+      <NotesList items={items} onDeleted={handleDeleted} onReload={fetchItems} />
     </div>
   );
 }

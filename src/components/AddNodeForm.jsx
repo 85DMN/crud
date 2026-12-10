@@ -10,6 +10,7 @@ export default function AddNoteForm({ onAdded }) {
 
   const handleAdd = async (e) => {
     e.preventDefault();
+
     if (!title.trim()) {
       setError("Поле 'title' обязательно");
       return;
@@ -17,32 +18,34 @@ export default function AddNoteForm({ onAdded }) {
 
     setError(null);
     setSending(true);
+
+    const payload = {
+      title: title.trim(),
+      content: content.trim(),
+    };
+
     try {
       const res = await fetch(`${API_URL}/notes`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: title.trim(), content: content.trim() }),
+        body: JSON.stringify(payload),
       });
 
       if (res.status === 400) {
         const data = await res.json().catch(() => ({}));
         throw new Error(data.error || "Некорректный запрос");
       }
+
       if (!res.ok) throw new Error(`Ошибка сервера: ${res.status}`);
+
+      // Сервер возвращает созданную заметку с настоящим id
+      const note = await res.json();
 
       setTitle("");
       setContent("");
-
-      // Передаём объект заметки родителю.
-      // Важно: если сервер не возвращает id, здесь будет временный объект.
-      onAdded?.({
-        title: title.trim(),
-        content: content.trim(),
-        // Если сервер не отдаёт id, можно сгенерировать заглушку, чтобы key работал:
-        id: Date.now(), // временная заглушка для key; лучше вернуть реальный id с сервера
-      });
+      onAdded?.(note);
     } catch (err) {
-      setError(err.message);
+      setError(err.name === "TypeError" ? "Сервер недоступен" : err.message);
     } finally {
       setSending(false);
     }
@@ -60,11 +63,10 @@ export default function AddNoteForm({ onAdded }) {
         placeholder="Заголовок"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        required
         style={{ padding: "8px" }}
       />
       <textarea
-        placeholder="Содержимое (необязательно)"
+        placeholder="Содержимое"
         value={content}
         onChange={(e) => setContent(e.target.value)}
         rows={3}
